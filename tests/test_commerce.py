@@ -1229,6 +1229,38 @@ def test_mcp_inspector_preflight_allows_loopback_origin_without_bypassing_auth(c
     assert unauthenticated.headers["access-control-allow-origin"] == "http://localhost:6274"
 
 
+def test_submission_portal_preflight_can_fetch_eval_token(client):
+    origin = "https://indiaaiopen.acciojob.com"
+    preflight = client.options(
+        "/api/eval/token",
+        headers={
+            "Origin": origin,
+            "Access-Control-Request-Method": "POST",
+            "Access-Control-Request-Headers": "content-type",
+        },
+    )
+    assert preflight.status_code == 200
+    assert preflight.headers["access-control-allow-origin"] == origin
+
+    response = client.post(
+        "/api/eval/token",
+        json={"diet": "veg", "allergens": [], "city": "Bengaluru", "budget": 500},
+        headers={"Origin": origin},
+    )
+    assert response.status_code == 200
+    assert response.headers["access-control-allow-origin"] == origin
+
+    denied = client.options(
+        "/api/eval/token",
+        headers={
+            "Origin": "https://untrusted.example",
+            "Access-Control-Request-Method": "POST",
+            "Access-Control-Request-Headers": "content-type",
+        },
+    )
+    assert denied.status_code == 400
+
+
 def test_mcp_streamable_http_client_auth_typed_tools_and_order_confirmation(client):
     first_token = token_for(client)
     second_token = token_for(client)

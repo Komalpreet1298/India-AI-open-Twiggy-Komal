@@ -59,6 +59,7 @@ async def _simulate_orders() -> None:
 app = FastAPI(title="Twiggy Commerce and Genie", version="1.0.0", lifespan=lifespan)
 app.add_middleware(
     CORSMiddleware,
+    allow_origins=["https://indiaaiopen.acciojob.com"],
     allow_origin_regex=r"^https?://(localhost|127\.0\.0\.1)(:\d+)?$",
     allow_methods=["GET", "POST", "DELETE", "OPTIONS"],
     allow_headers=["*"],

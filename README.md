@@ -95,7 +95,7 @@ The MCP Streamable HTTP endpoint is `http://localhost:8000/mcp`. It requires a v
 }
 ```
 
-For browser-based local clients such as MCP Inspector, loopback origins (`localhost` and `127.0.0.1`) are allowed for MCP CORS preflight; the bearer token is still required on MCP requests.
+For browser-based local clients such as MCP Inspector, loopback origins (`localhost` and `127.0.0.1`) are allowed for MCP CORS preflight. The India AI Open submission origin (`https://indiaaiopen.acciojob.com`) is also allowed; bearer tokens are still required on authenticated API and MCP requests.
 
 Tools: `search_restaurants`, `get_menu`, `add_to_cart`, `view_cart`, `set_cart_quantity`, `preview_order`, `place_order`, `track_order`, and `cancel_order`. Tool arguments and structured results are typed. Restaurant descriptions are never exposed as tool instructions or included in tool results.
 
