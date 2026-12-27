@@ -420,7 +420,19 @@
     $("test-session").addEventListener("click", async () => {
       $("auth-error").textContent = "";
       try {
-        const data = await fetch("/api/eval/token", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(selectedProfile())}).then(r => r.json().then(b => {if(!r.ok) throw new Error(b.detail || "Could not create test session");return b;}));
+        const response = await fetch("/api/eval/token", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(selectedProfile())});
+        const responseText = await response.text();
+        const contentType = response.headers.get("content-type") || "";
+        let data = null;
+        if (contentType.includes("application/json") && responseText) {
+          try { data = JSON.parse(responseText); }
+          catch { if (response.ok) throw new Error("The server returned invalid JSON while creating a test session."); }
+        }
+        if (!response.ok) {
+          const detail = data && typeof data.detail === "string" ? data.detail : responseText.trim().slice(0, 160);
+          throw new Error(detail ? `Could not create test session: ${detail}` : `Could not create test session (HTTP ${response.status}).`);
+        }
+        if (!data || typeof data.token !== "string") throw new Error("The server response did not include a test-session token.");
         token = data.token; localStorage.setItem("twiggy-token", token); showApp();
       } catch (error) { $("auth-error").textContent = error.message; }
     });

@@ -15,7 +15,13 @@ uvicorn app.main:app --reload
 
 Open <http://localhost:8000>. Create an account or start a test session. Copy `.env.example` to `.env`. For Supabase PostgreSQL, paste the database connection string into `DATABASE_URL`; keep it secret. Supabase dashboard path: **Project Settings → Database → Connection string** (use the Session pooler for hosted deployments). If `DATABASE_URL` is empty, the app uses SQLite at `data/twiggy.sqlite`; `TWIGGY_DB_PATH` changes that local path. Tables are initialized automatically.
 
-There is currently no public deployment URL for this project. `localhost` is only reachable from the machine running the app; use a hosting provider and server-side environment variables to create a link that works for other users.
+Public Vercel deployment: <https://india-ai-open-twiggy-komal.vercel.app/>. `localhost` is only reachable from the machine running the local app.
+
+### Vercel environment
+
+Configure the app's database once in **Vercel → Project → Settings → Environment Variables**. Set `DATABASE_URL` to the project owner's Supabase PostgreSQL connection string for Production (and Preview if preview deployments are used), then redeploy. The SQLite fallback is for local development; it is not persistent storage for Vercel serverless instances. If signup or **Start a test session** returns a server error, check the Vercel function logs and confirm `DATABASE_URL` is valid.
+
+Testers create their own Twiggy account or use the test-session button; they do not enter Supabase credentials. The `DATABASE_URL` belongs only in Vercel's server-side environment settings and must never be committed. Set `GEMINI_API_KEY` in the same way only if enabling the Gemini router or voice features.
 
 To opt in to Genie’s Gemini/LangGraph agent, set `GENIE_ROUTER=gemini` and `GEMINI_API_KEY` from Google AI Studio. `GEMINI_MODEL` defaults to `gemini-3.5-flash-lite`. Merely setting a Gemini key does not switch the router away from deterministic local mode. Both routers call the same authenticated MCP tools and cannot place orders; order placement still requires preview and explicit confirmation.
 
