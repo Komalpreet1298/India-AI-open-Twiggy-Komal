@@ -13,13 +13,13 @@ python -m pip install -r requirements.txt
 uvicorn app.main:app --reload
 ```
 
-Open <http://localhost:8000>. Create an account or start a test session. Copy `.env.example` to `.env`. For Supabase PostgreSQL, paste the database connection string into `DATABASE_URL`; keep it secret. Supabase dashboard path: **Project Settings → Database → Connection string** (use the Session pooler for hosted deployments). If `DATABASE_URL` is empty, the app uses SQLite at `data/twiggy.sqlite`; `TWIGGY_DB_PATH` changes that local path. Tables are initialized automatically.
+Open <http://localhost:8000>. Create an account or start a test session. Copy `.env.example` to `.env`. For Supabase PostgreSQL, paste the database connection string into `DATABASE_URL`; keep it secret. In Supabase, open **Connect** to get the URI; use the Transaction pooler for Vercel/serverless deployments. If `DATABASE_URL` is empty, the app uses SQLite at `data/twiggy.sqlite`; `TWIGGY_DB_PATH` changes that local path. Tables are initialized automatically.
 
 Public Vercel deployment: <https://india-ai-open-twiggy-komal.vercel.app/>. `localhost` is only reachable from the machine running the local app.
 
 ### Vercel environment
 
-Configure the app's database once in **Vercel → Project → Settings → Environment Variables**. Set `DATABASE_URL` to the project owner's Supabase PostgreSQL connection string for Production (and Preview if preview deployments are used), then redeploy. The SQLite fallback is for local development; it is not persistent storage for Vercel serverless instances. If signup or **Start a test session** returns a server error, check the Vercel function logs and confirm `DATABASE_URL` is valid.
+Configure the app's database once in **Vercel → Project → Settings → Environment Variables**. In Supabase, open **Connect** and copy the **Transaction pooler** URI for serverless use. Set `DATABASE_URL` to that URI for Production (and Preview if preview deployments are used), then redeploy. The app disables psycopg's automatic prepared statements for compatibility with Supabase's transaction pooler. The SQLite fallback is for local development; it is not persistent storage for Vercel serverless instances. If signup or **Start a test session** returns a server error, check the Vercel function logs and confirm `DATABASE_URL` is valid.
 
 Testers create their own Twiggy account or use the test-session button; they do not enter Supabase credentials. The `DATABASE_URL` belongs only in Vercel's server-side environment settings and must never be committed. Set `GEMINI_API_KEY` in the same way only if enabling the Gemini router or voice features.
 

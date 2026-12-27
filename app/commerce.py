@@ -68,11 +68,12 @@ def _database_engine() -> Engine:
         url = URL.create("sqlite", database=key)
 
     if key not in _engines:
+        is_sqlite = isinstance(url, URL) and url.get_backend_name() == "sqlite"
         engine = create_engine(
             url,
-            connect_args={"timeout": 10} if isinstance(url, URL) and url.get_backend_name() == "sqlite" else {},
+            connect_args={"timeout": 10} if is_sqlite else {"prepare_threshold": None},
         )
-        if isinstance(url, URL) and url.get_backend_name() == "sqlite":
+        if is_sqlite:
             @event.listens_for(engine, "connect")
             def enable_sqlite_foreign_keys(dbapi_connection: sqlite3.Connection, _: Any) -> None:
                 cursor = dbapi_connection.cursor()

@@ -1322,8 +1322,18 @@ def test_mcp_streamable_http_client_auth_typed_tools_and_order_confirmation(clie
 
 def test_database_url_selects_postgresql_engine(monkeypatch):
     monkeypatch.setenv("DATABASE_URL", "postgresql://user:password@localhost/twiggy")
+    monkeypatch.setattr(commerce, "_engines", {})
+    captured = {}
+    original_create_engine = commerce.create_engine
+
+    def capture_create_engine(url, **kwargs):
+        captured.update(kwargs)
+        return original_create_engine(url, **kwargs)
+
+    monkeypatch.setattr(commerce, "create_engine", capture_create_engine)
     engine = commerce._database_engine()
     assert engine.dialect.name == "postgresql"
+    assert captured["connect_args"] == {"prepare_threshold": None}
     engine.dispose()
 
 
