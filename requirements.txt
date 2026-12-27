@@ -1,0 +1,18 @@
+fastapi==0.115.12
+mcp==1.30.0
+uvicorn==0.34.0
+httpx==0.28.1
+pytest==8.4.2
+email-validator==2.2.0
+starlette==0.46.2
+pydantic==2.12.5
+pydantic-settings==2.8.1
+sse-starlette==2.3.6
+pywin32==311; platform_system == "Windows"
+firebase-admin==7.1.0
+python-dotenv==1.1.1
+SQLAlchemy==2.1.10
+psycopg[binary]==3.3.11
+langgraph==1.3.6
+google-genai>=3.12.0,<4.0.0
+langchain-google-genai==4.6.1

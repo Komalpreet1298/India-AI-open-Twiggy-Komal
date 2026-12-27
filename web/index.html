@@ -1,0 +1,484 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#123f35">
+  <title>Genie · Twiggy</title>
+  <style>
+    :root{font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;color:#17231e;background:#f5f6f2;font-synthesis:none}
+    *{box-sizing:border-box}body{margin:0;min-height:100vh}button,input,select{font:inherit}button{border:0;border-radius:12px;padding:11px 15px;background:#145543;color:white;font-weight:650;cursor:pointer}button:hover{background:#0e4234}button:disabled{opacity:.55;cursor:wait}
+    header{height:72px;background:#123f35;color:white;display:flex;align-items:center;justify-content:space-between;padding:0 max(24px,calc((100vw - 1180px)/2))}header .brand{font-size:21px;font-weight:800;letter-spacing:-.04em}header .brand span{color:#b9ed81}header small{color:#c7ded2}
+    main{max-width:1180px;margin:32px auto;padding:0 20px}.intro{margin-bottom:22px}.intro h1{font-size:clamp(28px,4vw,42px);margin:0 0 8px;letter-spacing:-.045em}.intro p{color:#66736b;margin:0}.layout{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(270px,.8fr);gap:20px;align-items:start}.panel{background:white;border:1px solid #e4e9e4;border-radius:18px;box-shadow:0 8px 28px #193e2910}.chat{height:min(72vh,720px);min-height:530px;display:flex;flex-direction:column}.panel-head{padding:17px 20px;border-bottom:1px solid #edf0eb;display:flex;justify-content:space-between;align-items:center}.panel-head h2{font-size:16px;margin:0}.messages{padding:20px;overflow:auto;flex:1;display:flex;flex-direction:column;gap:15px}.bubble{max-width:88%;padding:13px 15px;border-radius:15px;line-height:1.5;white-space:pre-wrap}.bubble.user{align-self:flex-end;background:#e4f3d5}.bubble.assistant{align-self:flex-start;background:#f2f5f1}.bubble.error{background:#fff0eb;color:#873b25}.bubble.trace{align-self:flex-start;background:#f8faf7;border:1px solid #e4e9e4;font-size:13px}.trace-title{font-weight:750;color:#385b49;margin-bottom:5px}.trace-list{margin:0;padding-left:20px;color:#52645a}.bubble strong{font-weight:750;color:#183d31}.bubble audio{max-width:100%}.live-status{min-height:16px;color:#52645a;font-size:12px}.composer{border-top:1px solid #edf0eb;padding:15px;display:flex;gap:10px}.composer input{flex:1;min-width:0;border:1px solid #dce4dc;border-radius:12px;padding:12px 13px;outline-color:#77a993}.side{display:flex;flex-direction:column;gap:16px}.side .panel{padding:18px}.side h2{margin:0;font-size:16px}.muted{color:#738078;font-size:13px}.cart-items{padding:12px 0;display:flex;flex-direction:column;gap:12px}.cart-item{display:flex;justify-content:space-between;gap:12px;font-size:14px}.cart-item small{display:block;color:#77837c;margin-top:3px}.total{display:flex;justify-content:space-between;border-top:1px solid #edf0eb;padding-top:12px;font-weight:750}.badge{font-size:11px;color:#29634d;background:#e8f4e9;padding:5px 8px;border-radius:99px}.preview{margin-top:13px;padding:12px;border-radius:12px;background:#f2f7ed;font-size:13px}.auth{max-width:440px;margin:8vh auto;padding:24px}.auth h2{margin:0 0 8px}.form{display:grid;gap:11px;margin-top:20px}.form label{display:grid;gap:5px;font-size:13px;font-weight:650}.form input,.form select{width:100%;padding:10px;border:1px solid #dce4dc;border-radius:10px}.row{display:flex;gap:9px}.row>*{flex:1}.hidden{display:none!important}.subtle{background:#eff3ee;color:#2e4437}.subtle:hover{background:#e2eae1}.small{font-size:12px;padding:8px 10px}.toast{color:#a53c23;font-size:13px;min-height:16px}.order{border-top:1px solid #edf0eb;margin-top:12px;padding-top:12px;font-size:13px}.confirmation{font-weight:700;color:#24533b}
+    @media(max-width:800px){main{margin:22px auto}.layout{grid-template-columns:1fr}.chat{min-height:60vh;height:65vh}.side{display:grid;grid-template-columns:1fr 1fr}.side .panel:first-child{grid-column:1/-1}}
+    @media(max-width:560px){header{padding:0 18px}.side{display:flex}.bubble{max-width:95%}.chat{min-height:62vh;height:62vh}}
+  </style>
+</head>
+<body>
+  <header><div class="brand">twiggy<span>·</span> genie</div><small>Food ordering, with you in control</small></header>
+  <main>
+    <section id="auth" class="panel auth">
+      <h2>Welcome to Genie</h2><p id="auth-description" class="muted">Sign in using only your email and password.</p>
+      <form id="auth-form" class="form">
+        <label>Email<input id="email" type="email" placeholder="you@example.com"></label>
+        <label>Password<input id="password" type="password" minlength="8" placeholder="At least 8 characters"></label>
+        <div class="row"><button id="login" type="button">Sign in</button><button id="show-signup" type="button" class="subtle">Create account</button></div>
+      </form>
+      <div id="signup-fields" class="hidden">
+        <form id="signup-form" class="form">
+        <div class="row"><label>City<select id="city"><option>Bengaluru</option><option>Mumbai</option><option>Delhi</option><option>Hyderabad</option><option>Chennai</option><option>Pune</option></select></label>
+          <label>Diet<select id="diet"><option value="veg">Vegetarian</option><option value="jain">Jain</option><option value="eggetarian">Eggetarian</option><option value="nonveg">Non-vegetarian</option></select></label></div>
+        <label>Allergens, comma-separated<input id="allergens" placeholder="peanut, dairy"></label>
+        <label>Delivery address<input id="address" autocomplete="street-address" placeholder="Street, area, city"></label>
+        <label>Default budget (₹)<input id="budget" type="number" min="0" step="1" value="500"></label>
+        <div class="row"><button id="signup" type="button">Create account</button><button id="back-signin" type="button" class="subtle">Back to sign in</button></div>
+        <button id="test-session" type="button" class="subtle">Start a test session instead</button>
+        </form>
+      </div>
+      <p id="auth-error" class="toast"></p>
+    </section>
+    <section id="app" class="hidden">
+      <div class="intro"><h1>What sounds good?</h1><p>Tell Genie what you want. It checks your dietary profile, builds a cart, and always waits for your confirmation.</p></div>
+      <div class="layout">
+        <section class="panel chat">
+          <div class="panel-head"><div><h2>Genie chat</h2><div id="voice-status" class="live-status" aria-live="polite">Type a message, or start a live voice chat.</div></div><div><button id="voice-replies" type="button" class="subtle small" aria-pressed="false">Voice replies off</button> <button id="logout" class="subtle small">Sign out</button></div></div>
+          <div id="messages" class="messages"><div class="bubble assistant">Hi! Tell me what you're craving. I'll check your profile and show you the cart before anything is ordered.</div></div>
+          <form id="chat-form" class="composer"><button id="voice-input" type="button" class="subtle small" aria-pressed="false">Start live voice</button><input id="message" autocomplete="off" placeholder="e.g. Something spicy under ₹300, no peanuts" required><button id="send" type="submit">Send</button></form>
+        </section>
+        <aside class="side">
+          <section class="panel"><div style="display:flex;justify-content:space-between;align-items:center"><h2>Your cart</h2><span class="badge">Live</span></div><p id="cart-empty" class="muted">Your cart is empty.</p><div id="cart-items" class="cart-items"></div><div id="cart-total" class="total hidden"><span>Total</span><span></span></div><div id="preview" class="preview hidden"></div></section>
+          <section class="panel"><h2>Your profile</h2><div id="profile" class="muted" style="margin-top:10px"></div>
+            <form id="profile-form" class="form">
+              <label>City<select id="profile-city"><option>Bengaluru</option><option>Mumbai</option><option>Delhi</option><option>Hyderabad</option><option>Chennai</option><option>Pune</option></select></label>
+              <label>Diet<select id="profile-diet"><option value="veg">Vegetarian</option><option value="jain">Jain</option><option value="eggetarian">Eggetarian</option><option value="nonveg">Non-vegetarian</option></select></label>
+              <label>Allergens, comma-separated<input id="profile-allergens" placeholder="peanut, dairy"></label>
+              <label>Delivery address<input id="profile-address" autocomplete="street-address"></label>
+              <label>Default budget (₹)<input id="profile-budget" type="number" min="0" step="1" required></label>
+              <button type="submit" class="subtle small">Save profile</button>
+              <p id="profile-error" class="toast"></p>
+            </form>
+            <button id="orders-button" class="subtle small" style="margin-top:12px">Refresh orders</button><div id="orders" class="order hidden"></div></section>
+        </aside>
+      </div>
+    </section>
+  </main>
+  <script>
+    const $ = (id) => document.getElementById(id);
+    let token = localStorage.getItem("twiggy-token");
+    let sessionId = null;
+    let busy = false;
+    let toolTraceList = null;
+    let voiceRepliesEnabled = false;
+    let voiceLive = false;
+    let voiceProcessing = false;
+    let voiceSpeaking = false;
+    let voiceSocket = null;
+    let voiceStream = null;
+    let voiceAudioContext = null;
+    let voiceSource = null;
+    let voiceProcessor = null;
+    let voiceSilentGain = null;
+    let voicePlaybackSources = new Set();
+    let voiceNextPlaybackTime = 0;
+    let voiceSpeechStreamDone = false;
+    const orderStreamControllers = new Map();
+    function authHeaders() { return {Authorization: `Bearer ${token}`, "Content-Type": "application/json"}; }
+    function showApp() {
+      $("auth").classList.toggle("hidden", Boolean(token));
+      $("app").classList.toggle("hidden", !token);
+      if (token) loadProfile();
+    }
+    async function request(path, options = {}) {
+      const response = await fetch(path, {...options, headers: {...authHeaders(), ...(options.headers || {})}});
+      const body = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(body.detail || body.error || `Request failed (${response.status})`);
+      return body;
+    }
+    function addBubble(text, kind = "assistant") {
+      const bubble = document.createElement("div");
+      bubble.className = `bubble ${kind}`;
+      const parts = String(text).split(/(\*\*[^*]+\*\*)/g);
+      for (const part of parts) {
+        if (part.startsWith("**") && part.endsWith("**")) {
+          const bold = document.createElement("strong");
+          bold.textContent = part.slice(2, -2);
+          bubble.append(bold);
+        } else {
+          bubble.append(document.createTextNode(part.replace(/\*\*/g, "")));
+        }
+      }
+      $("messages").append(bubble);
+      $("messages").scrollTop = $("messages").scrollHeight;
+      return bubble;
+    }
+    async function speakReply(text) {
+      const response = await fetch("/api/voice/speak", {
+        method: "POST",
+        headers: authHeaders(),
+        body: JSON.stringify({text: String(text).slice(0, 2000)})
+      });
+      if (!response.ok) {
+        const body = await response.json().catch(() => ({}));
+        throw new Error(body.detail || `Speech request failed (${response.status})`);
+      }
+      const audio = document.createElement("audio");
+      audio.controls = true;
+      audio.preload = "none";
+      audio.src = URL.createObjectURL(await response.blob());
+      audio.addEventListener("ended", () => URL.revokeObjectURL(audio.src), {once: true});
+      const bubble = document.createElement("div");
+      bubble.className = "bubble assistant";
+      bubble.append(audio);
+      $("messages").append(bubble);
+      $("messages").scrollTop = $("messages").scrollHeight;
+      audio.play().catch(() => {});
+    }
+    $("voice-replies").addEventListener("click", () => {
+      voiceRepliesEnabled = !voiceRepliesEnabled;
+      $("voice-replies").textContent = `Voice replies ${voiceRepliesEnabled ? "on" : "off"}`;
+      $("voice-replies").setAttribute("aria-pressed", String(voiceRepliesEnabled));
+    });
+    function setVoiceStatus(text) {
+      $("voice-status").textContent = text;
+    }
+    function pcm16k(input, sampleRate) {
+      const step = sampleRate / 16000;
+      const output = new Int16Array(Math.floor(input.length / step));
+      for (let i = 0; i < output.length; i++) {
+        const value = Math.max(-1, Math.min(1, input[Math.floor(i * step)]));
+        output[i] = value < 0 ? value * 32768 : value * 32767;
+      }
+      return output.buffer;
+    }
+    function stopLiveVoice(closeSocket = true) {
+      voiceLive = false;
+      voiceProcessing = false;
+      voiceSpeaking = false;
+      for (const source of voicePlaybackSources) source.stop();
+      voicePlaybackSources.clear();
+      if (voiceProcessor) { voiceProcessor.disconnect(); voiceProcessor = null; }
+      if (voiceSource) { voiceSource.disconnect(); voiceSource = null; }
+      if (voiceSilentGain) { voiceSilentGain.disconnect(); voiceSilentGain = null; }
+      if (voiceStream) {
+        voiceStream.getTracks().forEach(track => track.stop());
+        voiceStream = null;
+      }
+      if (voiceAudioContext) {
+        const context = voiceAudioContext;
+        voiceAudioContext = null;
+        if (context.state !== "closed") void context.close();
+      }
+      const socket = voiceSocket;
+      voiceSocket = null;
+      if (closeSocket && socket && socket.readyState < WebSocket.CLOSING) {
+        socket.close(1000, "Voice chat stopped");
+      }
+      $("voice-input").textContent = "Start live voice";
+      $("voice-input").setAttribute("aria-pressed", "false");
+      $("voice-input").disabled = false;
+      $("message").disabled = false;
+      $("send").disabled = busy;
+      setVoiceStatus("Type a message, or start a live voice chat.");
+    }
+    function startLiveSpeech() {
+      if (!voiceAudioContext || !voiceLive) return;
+      voiceProcessing = true;
+      voiceSpeaking = true;
+      voiceSpeechStreamDone = false;
+      voiceNextPlaybackTime = voiceAudioContext.currentTime + 0.05;
+      setVoiceStatus("Genie is replying...");
+    }
+    function finishLiveSpeechIfReady() {
+      if (!voiceSpeechStreamDone || voicePlaybackSources.size) return;
+      voiceSpeaking = false;
+      voiceProcessing = false;
+      setVoiceStatus("Listening... say what you want, or say yes to confirm.");
+    }
+    function queueLiveSpeechChunk(encodedAudio) {
+      if (!voiceAudioContext || !voiceLive) return;
+      const binary = atob(encodedAudio);
+      const bytes = new Uint8Array(binary.length);
+      for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+      const sampleCount = Math.floor(bytes.byteLength / 2);
+      if (!sampleCount) return;
+      const audio = voiceAudioContext.createBuffer(1, sampleCount, 24000);
+      const samples = audio.getChannelData(0);
+      const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+      for (let i = 0; i < sampleCount; i++) samples[i] = view.getInt16(i * 2, true) / 32768;
+      const source = voiceAudioContext.createBufferSource();
+      source.buffer = audio;
+      source.connect(voiceAudioContext.destination);
+      const startAt = Math.max(voiceAudioContext.currentTime + 0.04, voiceNextPlaybackTime);
+      voiceNextPlaybackTime = startAt + audio.duration;
+      voicePlaybackSources.add(source);
+      source.onended = () => {
+        voicePlaybackSources.delete(source);
+        finishLiveSpeechIfReady();
+      };
+      source.start(startAt);
+    }
+    async function startLiveVoice() {
+      const button = $("voice-input");
+      if (!navigator.mediaDevices?.getUserMedia || !window.AudioContext) {
+        addBubble("Voice recording is not supported in this browser.", "error");
+        return;
+      }
+      button.disabled = true;
+      button.textContent = "Connecting...";
+      try {
+        voiceStream = await navigator.mediaDevices.getUserMedia({audio: true});
+        voiceAudioContext = new AudioContext();
+        await voiceAudioContext.resume();
+        voiceSource = voiceAudioContext.createMediaStreamSource(voiceStream);
+        voiceProcessor = voiceAudioContext.createScriptProcessor(4096, 1, 1);
+        voiceSilentGain = voiceAudioContext.createGain();
+        voiceSilentGain.gain.value = 0;
+        voiceSource.connect(voiceProcessor);
+        voiceProcessor.connect(voiceSilentGain);
+        voiceSilentGain.connect(voiceAudioContext.destination);
+        voiceProcessor.onaudioprocess = event => {
+          if (!voiceLive || voiceProcessing || voiceSpeaking ||
+              voiceSocket?.readyState !== WebSocket.OPEN || voiceSocket.bufferedAmount > 262144) return;
+          voiceSocket.send(pcm16k(event.inputBuffer.getChannelData(0), voiceAudioContext.sampleRate));
+        };
+
+        const scheme = location.protocol === "https:" ? "wss:" : "ws:";
+        const socket = new WebSocket(`${scheme}//${location.host}/api/voice/live`, ["twiggy.voice", `bearer.${token}`]);
+        voiceSocket = socket;
+        socket.binaryType = "arraybuffer";
+        socket.onmessage = event => {
+          const message = JSON.parse(event.data);
+          if (message.type === "ready") {
+            sessionId = message.session_id;
+            setVoiceStatus("Listening... say what you want to order.");
+          } else if (message.type === "interim") {
+            setVoiceStatus(`Listening: ${message.text}`);
+          } else if (message.type === "processing") {
+            voiceProcessing = true;
+            toolTraceList = null;
+            addBubble(message.text, "user");
+            setVoiceStatus("Genie is thinking...");
+          } else if (message.type === "tool") {
+            addToolTrace(message.data);
+          } else if (message.type === "final") {
+            const data = message.data;
+            sessionId = data.session_id;
+            addBubble(data.reply);
+            if (data.cart) renderCart(data.cart, data.preview);
+            if (data.order_id) followOrderStatus(data.order_id);
+          } else if (message.type === "speech_start") {
+            startLiveSpeech();
+          } else if (message.type === "speech_chunk") {
+            queueLiveSpeechChunk(message.data);
+          } else if (message.type === "speech_done") {
+            voiceSpeechStreamDone = true;
+            finishLiveSpeechIfReady();
+          } else if (message.type === "speech_error") {
+            voiceSpeechStreamDone = true;
+            addBubble(message.detail, "error");
+            finishLiveSpeechIfReady();
+          } else if (message.type === "error") {
+            addBubble(message.detail, "error");
+            stopLiveVoice();
+          }
+        };
+        let opened = false;
+        await new Promise((resolve, reject) => {
+          socket.addEventListener("open", () => { opened = true; resolve(); }, {once: true});
+          socket.addEventListener("error", () => reject(new Error("Could not connect to live voice.")), {once: true});
+          socket.addEventListener("close", event => {
+            if (!opened) reject(new Error(event.reason || "Live voice connection closed."));
+            else if (voiceLive) {
+              addBubble(event.reason || "Live voice connection closed.", "error");
+              stopLiveVoice(false);
+            }
+          });
+        });
+        voiceLive = true;
+        socket.send(JSON.stringify({type: "start", session_id: sessionId}));
+        button.textContent = "Stop live voice";
+        button.setAttribute("aria-pressed", "true");
+        $("message").disabled = true;
+        $("send").disabled = true;
+      } catch (error) {
+        stopLiveVoice();
+        addBubble(`Could not start recording: ${error.message}`, "error");
+      } finally {
+        button.disabled = false;
+      }
+    }
+    $("voice-input").addEventListener("click", () => {
+      if (voiceLive) stopLiveVoice();
+      else void startLiveVoice();
+    });
+    function addToolTrace(event) {
+      if (!toolTraceList) {
+        const bubble = document.createElement("div");
+        bubble.className = "bubble trace";
+        const title = document.createElement("div");
+        title.className = "trace-title";
+        title.textContent = "Twiggy tool trace";
+        toolTraceList = document.createElement("ul");
+        toolTraceList.className = "trace-list";
+        bubble.append(title, toolTraceList);
+        $("messages").append(bubble);
+      }
+      const item = document.createElement("li");
+      item.textContent = event.summary || `Completed ${String(event.tool || "tool").replaceAll("_", " ")}.`;
+      toolTraceList.append(item);
+      $("messages").scrollTop = $("messages").scrollHeight;
+    }
+    async function followOrderStatus(orderId) {
+      if (orderStreamControllers.has(orderId)) return;
+      const controller = new AbortController();
+      orderStreamControllers.set(orderId, controller);
+      try {
+        const response = await fetch(`/api/orders/${encodeURIComponent(orderId)}/stream`, {
+          headers: authHeaders(),
+          signal: controller.signal
+        });
+        if (!response.ok) {
+          const body = await response.text();
+          throw new Error(body || `Order tracking failed (${response.status})`);
+        }
+        addBubble("Live order tracking started.");
+        const reader = response.body.getReader(); const decoder = new TextDecoder(); let buffer = "";
+        while (true) {
+          const {value, done} = await reader.read(); if (done) break; buffer += decoder.decode(value, {stream: true});
+          const frames = buffer.split("\n\n"); buffer = frames.pop();
+          for (const frame of frames) {
+            if (frame.match(/^event: (.+)$/m)?.[1] !== "order_status") continue;
+            const dataLine = frame.split("\n").find(line => line.startsWith("data: "));
+            if (!dataLine) continue;
+            const update = JSON.parse(dataLine.slice(6));
+            const status = String(update.status).replaceAll("_", " ").toLowerCase();
+            addBubble(`Order update: ${status}.`);
+          }
+        }
+      } catch (error) {
+        if (error.name !== "AbortError") addBubble(`Live order tracking stopped: ${error.message}`, "error");
+      } finally {
+        orderStreamControllers.delete(orderId);
+      }
+    }
+    function renderCart(cart, preview) {
+      const items = cart?.items || [];
+      $("cart-empty").classList.toggle("hidden", items.length > 0);
+      $("cart-items").replaceChildren();
+      for (const item of items) {
+        const row = document.createElement("div"); row.className = "cart-item";
+        const description = document.createElement("div");
+        description.innerHTML = `<strong>${escapeText(item.quantity)} × ${escapeText(item.name)}</strong><small>${escapeText(item.restaurant_name)}</small>`;
+        const price = document.createElement("span"); price.textContent = `₹${item.line_total}`;
+        row.append(description, price); $("cart-items").append(row);
+      }
+      $("cart-total").classList.toggle("hidden", items.length === 0);
+      $("cart-total").lastElementChild.textContent = `₹${cart?.total ?? 0}`;
+      $("preview").classList.toggle("hidden", !preview);
+      if (preview) {
+        $("preview").innerHTML = `<span class="confirmation">Order preview · ₹${preview.total}</span><br>Estimated delivery: ${Math.max(...items.map(i => i.delivery_eta_minutes), 0)} min<br>${preview.requires_extra_confirmation ? "Over ₹2,000: Genie will ask for an additional confirmation." : "Say “yes” in chat to place this order."}`;
+      }
+    }
+    function escapeText(value) { const el = document.createElement("span"); el.textContent = String(value); return el.innerHTML; }
+    async function loadProfile() {
+      try {
+        const profile = await request("/api/profile");
+        $("profile-city").value = profile.city;
+        $("profile-diet").value = profile.diet;
+        $("profile-allergens").value = profile.allergens.join(", ");
+        $("profile-address").value = profile.address || "";
+        $("profile-budget").value = profile.budget;
+        $("profile").textContent = `${profile.diet} · ${profile.city} · budget ₹${profile.budget}${profile.allergens.length ? ` · avoids ${profile.allergens.join(", ")}` : ""}${profile.address ? ` · ${profile.address}` : ""}`;
+        renderCart(await request("/api/cart"));
+      } catch (error) { $("auth-error").textContent = error.message; token = null; localStorage.removeItem("twiggy-token"); showApp(); }
+    }
+    async function finishAuth(path, body) {
+      $("auth-error").textContent = "";
+      try { const data = await request(path, {method: "POST", body: JSON.stringify(body)}); token = data.token; localStorage.setItem("twiggy-token", token); showApp(); }
+      catch (error) { $("auth-error").textContent = error.message; }
+    }
+    $("login").addEventListener("click", () => finishAuth("/api/auth/login", {email: $("email").value, password: $("password").value}));
+    function setAuthMode(signup) {
+      $("signup-fields").classList.toggle("hidden", !signup);
+      $("auth-description").textContent = signup
+        ? "Create your account and set up your delivery profile."
+        : "Sign in using only your email and password.";
+      $("auth-error").textContent = "";
+    }
+    $("show-signup").addEventListener("click", () => setAuthMode(true));
+    $("back-signin").addEventListener("click", () => setAuthMode(false));
+    function selectedProfile() {
+      return {
+        city: $("city").value,
+        diet: $("diet").value,
+        allergens: $("allergens").value.split(",").map(s => s.trim()).filter(Boolean),
+        address: $("address").value.trim(),
+        budget: Number($("budget").value || 500)
+      };
+    }
+    $("signup").addEventListener("click", () => finishAuth("/api/auth/signup", {email: $("email").value, password: $("password").value, ...selectedProfile()}));
+    $("test-session").addEventListener("click", async () => {
+      $("auth-error").textContent = "";
+      try {
+        const data = await fetch("/api/eval/token", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(selectedProfile())}).then(r => r.json().then(b => {if(!r.ok) throw new Error(b.detail || "Could not create test session");return b;}));
+        token = data.token; localStorage.setItem("twiggy-token", token); showApp();
+      } catch (error) { $("auth-error").textContent = error.message; }
+    });
+    $("profile-form").addEventListener("submit", async (event) => {
+      event.preventDefault(); $("profile-error").textContent = "";
+      try {
+        const profile = await request("/api/profile", {method: "PATCH", body: JSON.stringify({
+          city: $("profile-city").value,
+          diet: $("profile-diet").value,
+          allergens: $("profile-allergens").value.split(",").map(s => s.trim()).filter(Boolean),
+          address: $("profile-address").value.trim(),
+          budget: Number($("profile-budget").value)
+        })});
+        $("profile").textContent = `${profile.diet} · ${profile.city} · budget ₹${profile.budget}${profile.allergens.length ? ` · avoids ${profile.allergens.join(", ")}` : ""}${profile.address ? ` · ${profile.address}` : ""}`;
+      } catch (error) { $("profile-error").textContent = error.message; }
+    });
+    $("chat-form").addEventListener("submit", async (event) => {
+      event.preventDefault(); if (busy) return;
+      const text = $("message").value.trim(); if (!text) return;
+      $("message").value = ""; toolTraceList = null; addBubble(text, "user"); busy = true; $("send").disabled = true;
+      try {
+        const response = await fetch("/api/chat/stream", {method: "POST", headers: authHeaders(), body: JSON.stringify({message: text, session_id: sessionId})});
+        if (!response.ok) {
+          const body = await response.text();
+          let message = body || "Chat request failed";
+          try { const error = JSON.parse(body); message = error.detail || error.error || message; }
+          catch { message = body || "Chat request failed"; }
+          throw new Error(message);
+        }
+        const reader = response.body.getReader(); const decoder = new TextDecoder(); let buffer = "";
+        while (true) {
+          const {value, done} = await reader.read(); if (done) break; buffer += decoder.decode(value, {stream: true});
+          const frames = buffer.split("\n\n"); buffer = frames.pop();
+          for (const frame of frames) {
+            const eventName = frame.match(/^event: (.+)$/m)?.[1];
+            const dataLine = frame.split("\n").find(line => line.startsWith("data: "));
+            if (!dataLine) continue; const data = JSON.parse(dataLine.slice(6));
+            if (eventName === "tool") { addToolTrace(data); continue; }
+            if (eventName !== "final") continue;
+            sessionId = data.session_id; addBubble(data.reply);
+            if (data.cart) renderCart(data.cart, data.preview);
+            else if (data.order_id) { renderCart(data.cart || {items: [], total: 0}); }
+            if (data.order_id) void followOrderStatus(data.order_id);
+            if (voiceRepliesEnabled) {
+              try { await speakReply(data.reply); }
+              catch (error) { addBubble(`Spoken reply unavailable: ${error.message}`, "error"); }
+            }
+          }
+        }
+      } catch (error) { addBubble(error.message, "error"); }
+      finally { busy = false; $("send").disabled = false; $("message").focus(); }
+    });
+    $("logout").addEventListener("click", () => { stopLiveVoice(); for (const controller of orderStreamControllers.values()) controller.abort(); orderStreamControllers.clear(); token = null; sessionId = null; localStorage.removeItem("twiggy-token"); showApp(); });
+    $("orders-button").addEventListener("click", async () => {
+      try { const orders = await request("/api/orders"); $("orders").classList.remove("hidden"); $("orders").textContent = orders.length ? orders.map(o => `${o.order_id.slice(0,8)} · ${o.status} · ₹${o.total}`).join("\n") : "No orders yet."; }
+      catch (error) { $("orders").textContent = error.message; $("orders").classList.remove("hidden"); }
+    });
+    showApp();
+  </script>
+</body>
+</html>
